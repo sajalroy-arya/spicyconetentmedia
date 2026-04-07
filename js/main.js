@@ -1,28 +1,47 @@
 document.addEventListener('DOMContentLoaded', () => {
-    
-    // Navbar Scroll Effect
-    const navbar = document.querySelector('.navbar');
-    
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
+
+    // --- Custom Cursor Logic ---
+    const cursor = document.querySelector('.cursor');
+    const hoverTargets = document.querySelectorAll('.hover-target, a, button');
+
+    // Update cursor position on mouse move
+    document.addEventListener('mousemove', (e) => {
+        cursor.style.left = `${e.clientX}px`;
+        cursor.style.top = `${e.clientY}px`;
     });
 
-    // Intersection Observer for fade-up reveals
-    const revealElements = document.querySelectorAll('.reveal');
+    // Handle cursor expanding effect
+    hoverTargets.forEach(target => {
+        target.addEventListener('mouseenter', () => {
+            cursor.classList.add('hovering');
+        });
+        target.addEventListener('mouseleave', () => {
+            cursor.classList.remove('hovering');
+        });
+    });
+
+    // Hide cursor if the mouse leaves the window
+    document.addEventListener('mouseleave', () => {
+        cursor.style.opacity = '0';
+    });
+    document.addEventListener('mouseenter', () => {
+        cursor.style.opacity = '1';
+    });
+
+    // --- Scroll Reveals (Intersection Observer) ---
+    // Targets all elements with slide, fade, or reveal classes
+    const revealElements = document.querySelectorAll('.slide-up, .slide-right, .fade-in, .reveal-slow, .reveal-scale, .reveal-border');
 
     const revealOptions = {
-        threshold: 0.15,
-        rootMargin: "0px 0px -50px 0px"
+        threshold: 0.1,
+        rootMargin: "0px 0px -100px 0px"
     };
 
     const revealObserver = new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                entry.target.classList.add('active');
+                entry.target.classList.add('in-view');
+                // Only animate once
                 observer.unobserve(entry.target);
             }
         });
@@ -32,30 +51,16 @@ document.addEventListener('DOMContentLoaded', () => {
         revealObserver.observe(el);
     });
 
-    // Magnetic Button Effect (Subtle, Premium)
-    const magneticButtons = document.querySelectorAll('.magnetic');
-
-    magneticButtons.forEach(btn => {
-        btn.addEventListener('mousemove', function(e) {
-            const position = btn.getBoundingClientRect();
-            const x = e.pageX - position.left - position.width / 2;
-            const y = e.pageY - position.top - window.scrollY - position.height / 2;
-            
-            // Limit the movement
-            const maxMovement = 10;
-            const xMovement = (x / (position.width / 2)) * maxMovement;
-            const yMovement = (y / (position.height / 2)) * maxMovement;
-
-            btn.style.transform = `translate(${xMovement}px, ${yMovement}px)`;
-        });
-
-        btn.addEventListener('mouseleave', function() {
-            btn.style.transform = 'translate(0px, 0px)';
-            btn.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
-        });
+    // --- Simple Parallax Effect ---
+    const parallaxElements = document.querySelectorAll('.parallax');
+    
+    window.addEventListener('scroll', () => {
+        const scrolled = window.scrollY;
         
-        btn.addEventListener('mouseenter', function() {
-            btn.style.transition = 'none';
+        parallaxElements.forEach(el => {
+            const speed = parseFloat(el.getAttribute('data-speed')) || 0.1;
+            const yPos = -(scrolled * speed);
+            el.style.transform = `translate(-50%, calc(-50% + ${yPos}px))`;
         });
     });
 
